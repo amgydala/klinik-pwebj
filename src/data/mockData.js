@@ -51,7 +51,6 @@ export const apotekerMenu = [
   { path: "/apoteker/tambah-obat", label: "Tambah Obat" },
   { path: "/apoteker/resep-masuk", label: "Resep Masuk" },
   { path: "/apoteker/riwayat-transaksi", label: "Riwayat Transaksi" },
-  { path: "/cashier/tagihan-baru", label: "Tagihan Baru" },
   { path: "/cashier/riwayat-billing", label: "Riwayat Billing" },
   { path: "/apoteker/pengaturan", label: "Pengaturan" },
 ];

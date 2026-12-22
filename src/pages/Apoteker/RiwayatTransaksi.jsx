@@ -4,6 +4,12 @@ import Header from "../../components/Header";
 import Badge from "../../components/Badge";
 import { apotekerMenu } from "../../data/mockData";
 import { getCurrentUser, getPharmacistBillings } from "../../data/authService";
+import {
+  getBillingDoctorName,
+  getBillingPatientName,
+  formatBillingDate,
+  sortBillingsNewestFirst,
+} from "./billingDisplay";
 import "./RiwayatTransaksi.css";
 
 const getId = (billing) => billing.id || billing._id;
@@ -24,8 +30,8 @@ function RiwayatTransaksi() {
   }, []);
 
   const filtered = useMemo(
-    () => billings.filter((billing) =>
-      `${getId(billing)} ${billing.appointment_id || ""}`
+    () => sortBillingsNewestFirst(billings).filter((billing) =>
+      `${getBillingPatientName(billing)} ${getBillingDoctorName(billing)}`
         .toLowerCase()
         .includes(search.toLowerCase())
     ),
@@ -44,7 +50,7 @@ function RiwayatTransaksi() {
           userName={user?.name || "Apoteker"}
           searchValue={search}
           onSearchChange={setSearch}
-          searchPlaceholder="Cari ID tagihan atau janji temu..."
+          searchPlaceholder="Cari nama pasien atau dokter..."
         />
         <div className="page-content">
           <div className="stat-cards">
@@ -68,8 +74,8 @@ function RiwayatTransaksi() {
               <thead>
                 <tr>
                   <th>Tanggal</th>
-                  <th>ID Tagihan</th>
-                  <th>ID Janji Temu</th>
+                  <th>Nama Pasien</th>
+                  <th>Nama Dokter</th>
                   <th>Penjamin</th>
                   <th>Biaya Obat</th>
                   <th>Total</th>
@@ -81,9 +87,9 @@ function RiwayatTransaksi() {
                   const status = billing.payment_status || "unknown";
                   return (
                     <tr key={getId(billing)}>
-                      <td>{billing.created_at ? new Date(billing.created_at).toLocaleDateString("id-ID") : "-"}</td>
-                      <td>{getId(billing)}</td>
-                      <td>{billing.appointment_id || "-"}</td>
+                      <td>{formatBillingDate(billing)}</td>
+                      <td>{getBillingPatientName(billing)}</td>
+                      <td>{getBillingDoctorName(billing)}</td>
                       <td>{billing.guarantor || "-"}</td>
                       <td>{money(billing.medicine_fee)}</td>
                       <td>{money(billing.total_amount)}</td>

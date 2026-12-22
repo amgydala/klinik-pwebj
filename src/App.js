@@ -9,7 +9,6 @@ import Register from "./pages/Auth/Register";
 // Cashier
 import CashierBeranda from "./pages/Cashier/Beranda";
 import RiwayatBilling from "./pages/Cashier/RiwayatBilling";
-import TagihanBaru from "./pages/Cashier/TagihanBaru";
 
 // Apoteker
 import ApotekerBeranda from "./pages/Apoteker/Beranda";
@@ -51,7 +50,6 @@ const pageDirectory = [
     pages: [
       { path: "/cashier/beranda", label: "Beranda" },
       { path: "/cashier/riwayat-billing", label: "Riwayat Billing" },
-      { path: "/cashier/tagihan-baru", label: "Tagihan Baru" },
     ],
   },
   {
@@ -176,7 +174,7 @@ function App() {
         {/* Cashier */}
         <Route path="/cashier/beranda" element={<RequireRole role="pharmacist"><CashierBeranda /></RequireRole>} />
         <Route path="/cashier/riwayat-billing" element={<RequireRole role="pharmacist"><RiwayatBilling /></RequireRole>} />
-        <Route path="/cashier/tagihan-baru" element={<RequireRole role="pharmacist"><TagihanBaru /></RequireRole>} />
+        <Route path="/cashier/tagihan-baru" element={<RequireRole role="pharmacist"><Navigate to="/apoteker/resep-masuk" replace /></RequireRole>} />
 
         {/* Apoteker */}
         <Route path="/apoteker/beranda" element={<RequireRole role="pharmacist"><ApotekerBeranda /></RequireRole>} />

@@ -21,9 +21,15 @@ const emptyForm = {
 
 const getId = (schedule) => schedule.id || schedule._id;
 
+const getToday = () => {
+  const date = new Date();
+  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+};
+
 function JadwalPraktik() {
   const user = getCurrentUser();
   const doctorId = user?.doctor_profile?.id || user?.doctor_profile?._id;
+  const today = getToday();
   const [schedules, setSchedules] = useState([]);
   const [form, setForm] = useState(emptyForm);
   const [editingId, setEditingId] = useState("");
@@ -122,7 +128,7 @@ function JadwalPraktik() {
     <div style={{ display: "flex", height: "100dvh" }}>
       <Sidebar menuItems={doctorMenu} />
       <div style={{ flex: 1, height: "100dvh", minWidth: 0, overflowY: "auto" }}>
-        <Header userName={user?.name || "Dokter"} />
+        <Header userName="Jadwal Praktik" />
         <div className="jadwal-content">
           <h1 className="jadwal-title">Jadwal Praktik</h1>
           <p className="jadwal-subtitle">
@@ -132,7 +138,7 @@ function JadwalPraktik() {
           {message && <div role="status" className="jadwal-hint">{message}</div>}
 
           <div className="jadwal-card">
-            <div className="jadwal-card-title">Jadwal Aktif</div>
+            <div className="jadwal-card-title">Daftar Jadwal</div>
             <table className="jadwal-table">
               <thead>
                 <tr>
@@ -144,40 +150,55 @@ function JadwalPraktik() {
                 </tr>
               </thead>
               <tbody>
-                {schedules.map((schedule) => (
-                  <tr key={getId(schedule)}>
-                    <td>{schedule.schedule_date}</td>
-                    <td>{schedule.start_time} - {schedule.end_time}</td>
-                    <td>{schedule.quota}</td>
-                    <td>
-                      <Badge
-                        text={schedule.is_active ? "Aktif" : "Nonaktif"}
-                        variant={schedule.is_active ? "success" : "warning"}
-                      />
-                    </td>
-                    <td>
-                      <button
-                        className="jadwal-btn-utama"
-                        disabled={!schedule.is_active}
-                        onClick={() => edit(schedule)}
-                      >
-                        Ubah
-                      </button>{" "}
-                      {schedule.is_active && (
-                        <button
-                          className="jadwal-btn-batal"
-                          onClick={() => deactivate(schedule)}
-                        >
-                          Nonaktifkan
-                        </button>
-                      )}
-                    </td>
-                  </tr>
-                ))}
+                {schedules.map((schedule) => {
+                  const isCompleted = schedule.schedule_date < today;
+                  const isActive = schedule.is_active && !isCompleted;
+                  const status = isCompleted
+                    ? "Selesai"
+                    : isActive
+                      ? "Aktif"
+                      : "Nonaktif";
+
+                  return (
+                    <tr key={getId(schedule)}>
+                      <td>{schedule.schedule_date}</td>
+                      <td>{schedule.start_time} - {schedule.end_time}</td>
+                      <td>{schedule.quota}</td>
+                      <td>
+                        <Badge
+                          text={status}
+                          variant={isActive || isCompleted ? "success" : "warning"}
+                        />
+                      </td>
+                      <td>
+                        {isActive ? (
+                          <>
+                            <button
+                              type="button"
+                              className="jadwal-btn-utama"
+                              onClick={() => edit(schedule)}
+                            >
+                              Ubah
+                            </button>{" "}
+                            <button
+                              type="button"
+                              className="jadwal-btn-batal"
+                              onClick={() => deactivate(schedule)}
+                            >
+                              Nonaktifkan
+                            </button>
+                          </>
+                        ) : (
+                          <span>Tidak dapat diubah</span>
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
             {!loading && schedules.length === 0 && (
-              <div className="jadwal-hint">Belum ada jadwal praktik aktif.</div>
+              <div className="jadwal-hint">Belum ada jadwal praktik.</div>
             )}
             {loading && <div className="jadwal-hint">Memuat jadwal...</div>}
           </div>

@@ -1,11 +1,48 @@
-.soap-topbar {
+.soap-layout {
   display: flex;
-  justify-content: flex-end;
-  padding: 16px 24px;
-  background: white;
-  border-bottom: 1px solid #e2e8f0;
-  font-size: 14px;
-  font-weight: 500;
+  height: 100vh;
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background-color: #f8fafc;
+}
+
+.soap-layout > .sidebar {
+  width: 300px;
+  min-width: 300px;
+  flex-basis: 300px;
+}
+
+.soap-layout .header {
+  min-height: 76px;
+  padding: 14px 32px;
+}
+
+.soap-layout .header-left {
+  max-width: 640px;
+}
+
+.soap-layout .header-search-input {
+  height: 44px;
+  font-size: 15px;
+}
+
+.soap-layout .header-user-name {
+  font-size: 15px;
+}
+
+.soap-layout .header-user-avatar {
+  width: 34px;
+  height: 34px;
+}
+
+.soap-main-content {
+  flex: 1 1 0%;
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .soap-content {

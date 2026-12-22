@@ -15,6 +15,7 @@ import {
   confirmAppointment,
   getAvailableDoctors,
   getBillingDetails,
+  getCompletedAppointments,
   getDoctorSchedules,
   getMedicines,
   getPatientAppointments,
@@ -178,6 +179,19 @@ test("doctor queue filters and encounter payloads match the documented API", asy
   });
   expect(global.fetch.mock.calls[3][1].body).toBe(
     JSON.stringify({ payment_status: "paid", payment_method: "cash" })
+  );
+});
+
+test("completed appointments are loaded as the ready-to-bill queue", async () => {
+  global.fetch.mockResolvedValue(
+    response({ data: [{ id: "appointment-1", status: "completed" }] })
+  );
+
+  await expect(getCompletedAppointments()).resolves.toEqual([
+    { id: "appointment-1", status: "completed" },
+  ]);
+  expect(global.fetch.mock.calls[0][0]).toMatch(
+    /\/api\/appointments\?status=completed$/
   );
 });
 

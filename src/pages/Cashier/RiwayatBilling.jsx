@@ -10,6 +10,12 @@ import {
   getPharmacistBillings,
   updateBillingPayment,
 } from "../../data/authService";
+import {
+  formatBillingDate,
+  getBillingDoctorName,
+  getBillingPatientName,
+  sortBillingsNewestFirst,
+} from "../Apoteker/billingDisplay";
 import "./RiwayatBilling.css";
 
 const getId = (billing) => billing.id || billing._id;
@@ -71,6 +77,7 @@ function RiwayatBilling() {
   const pending = billings.filter(
     (billing) => String(billing.payment_status).toLowerCase() === "unpaid"
   );
+  const newestFirst = sortBillingsNewestFirst(billings);
 
   return (
     <div style={{ display: "flex", height: "100dvh" }}>
@@ -96,27 +103,27 @@ function RiwayatBilling() {
           <div className="table-card">
             <div className="table-title">Riwayat Billing</div>
             <div className="action-row">
-              <Link to="/cashier/tagihan-baru" className="btn-submit">Terbitkan tagihan</Link>
+              <Link to="/apoteker/resep-masuk" className="btn-submit">Buka Resep Masuk</Link>
             </div>
             <table>
               <thead>
                 <tr>
-                  <th>Tanggal</th><th>ID Tagihan</th><th>ID Janji Temu</th>
+                  <th>Tanggal</th><th>Nama Pasien</th><th>Nama Dokter</th>
                   <th>Penjamin</th><th>Total</th><th>Status</th><th>Aksi</th>
                 </tr>
               </thead>
               <tbody>
-                {billings.map((billing) => (
+                {newestFirst.map((billing) => (
                   <tr key={getId(billing)}>
-                    <td>{billing.created_at ? new Date(billing.created_at).toLocaleDateString("id-ID") : "-"}</td>
-                    <td>{getId(billing)}</td>
-                    <td>{billing.appointment_id || "-"}</td>
+                    <td>{formatBillingDate(billing)}</td>
+                    <td>{getBillingPatientName(billing)}</td>
+                    <td>{getBillingDoctorName(billing)}</td>
                     <td>{billing.guarantor || "-"}</td>
                     <td>{money(billing.total_amount)}</td>
                     <td>
                       <Badge
-                        text={billing.payment_status || "unknown"}
-                        variant={billing.payment_status === "paid" ? "success" : "warning"}
+                        text={String(billing.payment_status || "unknown")}
+                        variant={String(billing.payment_status).toLowerCase() === "paid" ? "success" : "warning"}
                       />
                     </td>
                     <td><button onClick={() => details(billing)}>Detail</button></td>
@@ -137,8 +144,8 @@ function RiwayatBilling() {
               <button className="modal-close" onClick={() => setSelected(null)}>✕</button>
             </div>
             <div className="modal-info">
-              <div><strong>ID:</strong> {getId(selected)}</div>
-              <div><strong>Janji temu:</strong> {selected.appointment_id || "-"}</div>
+              <div><strong>Nama pasien:</strong> {getBillingPatientName(selected)}</div>
+              <div><strong>Nama dokter:</strong> {getBillingDoctorName(selected)}</div>
               <div><strong>Penjamin:</strong> {selected.guarantor || "-"}</div>
               <div><strong>Jasa dokter:</strong> {money(selected.doctor_fee)}</div>
               <div><strong>Biaya obat:</strong> {money(selected.medicine_fee)}</div>

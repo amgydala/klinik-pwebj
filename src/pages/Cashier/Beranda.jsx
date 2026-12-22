@@ -1,11 +1,11 @@
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import Badge from "../../components/Badge";
+import { Link } from "react-router-dom";
 import "./Beranda.css";
 
 const cashierMenu = [
   { path: "/cashier/beranda", label: "Beranda" },
-  { path: "/cashier/tagihan-baru", label: "Tagihan Baru" },
   { path: "/cashier/riwayat-billing", label: "Riwayat Billing" },
   { path: "/cashier/pengaturan", label: "Pengaturan" },
 ];
@@ -65,7 +65,7 @@ function Beranda() {
                       <Badge text={row.status} variant="warning" />
                     </td>
                     <td>
-                      <button className="btn-buat-tagihan">Buat Tagihan</button>
+                      <Link to="/apoteker/resep-masuk" className="btn-buat-tagihan">Resep Masuk</Link>
                       <button className="btn-lihat-soap">Lihat SOAP</button>
                     </td>
                   </tr>

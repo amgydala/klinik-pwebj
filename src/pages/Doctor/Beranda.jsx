@@ -51,13 +51,32 @@ function Beranda() {
   const inConsultation = appointments.find((item) => item.status === "in_consultation");
 
   return (
-    <div style={{ display: "flex", height: "100dvh" }}>
+    <div className="doctor-layout">
       <Sidebar menuItems={doctorMenu} />
-      <div style={{ flex: 1, height: "100dvh", minWidth: 0, overflowY: "auto" }}>
+      <div className="doctor-main-content">
         <Header userName={user?.name || "Dokter"} />
         <div className="dokter-content">
-          <h1 className="dokter-greeting">Selamat datang, {user?.name || "Dokter"}</h1>
-          <p className="dokter-subgreeting">Ringkasan jadwal dan antrean praktik Anda hari ini.</p>
+          <div className="dokter-welcome-card">
+            <div className="dokter-welcome-left">
+              <span className="dokter-welcome-tag">Selamat Datang Kembali,</span>
+              <h1 className="dokter-welcome-name">{user?.name || "Dokter"}!</h1>
+              <p className="dokter-welcome-desc">
+                Ringkasan jadwal dan antrean praktik Anda hari ini.
+              </p>
+            </div>
+            <div className="dokter-welcome-illustration" aria-hidden="true">
+              <svg width="112" height="112" viewBox="0 0 112 112" fill="none">
+                <circle cx="56" cy="56" r="54" fill="#F1F5F9" />
+                <circle cx="56" cy="42" r="16" fill="#CBD5E1" />
+                <path d="M28 92C28 72 40 62 56 62C72 62 84 72 84 92" fill="#94A3B8" />
+                <path d="M45 42V48C45 55 50 60 56 60C62 60 67 55 67 48V42" fill="#E2E8F0" />
+                <path d="M48 77V94M64 77V94" stroke="#475569" strokeWidth="4" strokeLinecap="round" />
+                <circle cx="56" cy="56" r="3" fill="#475569" />
+                <rect x="76" y="18" width="22" height="22" rx="11" fill="#FFFFFF" stroke="#CBD5E1" strokeWidth="2" />
+                <path d="M87 25V33M83 29H91" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
+              </svg>
+            </div>
+          </div>
           {error && <div role="alert" className="dokter-kosong">{error}</div>}
 
           <div className="dokter-top-row">

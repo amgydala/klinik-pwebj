@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import Sidebar from "../../components/Sidebar";
+import Header from "../../components/Header";
 import {
   createMedicalRecord,
-  getCurrentUser,
   getMedicines,
   updateAppointmentStatus,
 } from "../../data/authService";
+import { doctorMenu } from "../../data/mockData";
 import "./FormSOAP.css";
 
 const getId = (value) => value?.id || value?._id || value || "";
@@ -27,7 +29,6 @@ const emptyForm = {
 function FormSOAP() {
   const navigate = useNavigate();
   const { state } = useLocation();
-  const user = getCurrentUser();
   const appointment = state?.appointment;
   const [currentAppointment, setCurrentAppointment] = useState(appointment);
   const [form, setForm] = useState(emptyForm);
@@ -37,6 +38,7 @@ function FormSOAP() {
   const [quantity, setQuantity] = useState("1");
   const [loadingMedicines, setLoadingMedicines] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [recordSaved, setRecordSaved] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [error, setError] = useState("");
 
@@ -78,6 +80,7 @@ function FormSOAP() {
 
     setSaving(true);
     setError("");
+    let saved = recordSaved;
     try {
       // Jika status janji temu belum in_consultation (misal dokter langsung membuka form),
       // otomatis transisikan status janji temu ke in_consultation terlebih dahulu.
@@ -86,15 +89,24 @@ function FormSOAP() {
         setCurrentAppointment((prev) => ({ ...prev, status: "in_consultation" }));
       }
 
-      await createMedicalRecord({
-        appointment_id: appointmentId,
-        patient_id: patientId,
-        ...form,
-        prescriptions,
-      });
+      if (!saved) {
+        await createMedicalRecord({
+          appointment_id: appointmentId,
+          patient_id: patientId,
+          ...form,
+          prescriptions,
+        });
+        saved = true;
+        setRecordSaved(true);
+      }
+      await updateAppointmentStatus(appointmentId, "completed");
       navigate("/doctor/antrian-pasien");
     } catch (requestError) {
-      setError(requestError.message);
+      setError(
+        saved
+          ? `Rekam medis tersimpan, tetapi kunjungan belum ditandai selesai: ${requestError.message}`
+          : requestError.message
+      );
     } finally {
       setSaving(false);
     }
@@ -117,23 +129,28 @@ function FormSOAP() {
 
   if (!currentAppointment) {
     return (
-      <div className="soap-content">
-        <div className="soap-card">
-          <div className="soap-card-title">Pilih pasien dari antrean</div>
-          <p>Form SOAP hanya dapat dibuka dari antrean pasien yang terdaftar.</p>
-          <Link to="/doctor/antrian-pasien">Kembali ke antrean</Link>
+      <div className="soap-layout">
+        <Sidebar menuItems={doctorMenu} />
+        <div className="soap-main-content">
+          <Header userName="Form SOAP" />
+          <div className="soap-content">
+            <div className="soap-card">
+              <div className="soap-card-title">Pilih pasien dari antrean</div>
+              <p>Form SOAP hanya dapat dibuka dari antrean pasien yang terdaftar.</p>
+              <Link to="/doctor/antrian-pasien">Kembali ke antrean</Link>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div style={{ height: "100dvh", overflowY: "auto" }}>
-      <div className="soap-topbar">
-        <span>{user?.name || "Dokter"}</span>
-        <Link to="/doctor/antrian-pasien">Kembali ke antrean</Link>
-      </div>
-      <div className="soap-content">
+    <div className="soap-layout">
+      <Sidebar menuItems={doctorMenu} />
+      <div className="soap-main-content">
+        <Header userName="Form SOAP" />
+        <div className="soap-content">
         {error && <div role="alert" className="soap-pesan">{error}</div>}
         {currentAppointment.status !== "in_consultation" && (
           <div
@@ -280,10 +297,15 @@ function FormSOAP() {
               Batal
             </button>
             <button type="submit" className="soap-btn-simpan" disabled={saving}>
-              {saving ? "Menyimpan..." : "Simpan Rekam Medis"}
+              {saving
+                ? "Menyimpan..."
+                : recordSaved
+                  ? "Tandai Pemeriksaan Selesai"
+                  : "Simpan Rekam Medis"}
             </button>
           </div>
         </form>
+      </div>
       </div>
     </div>
   );

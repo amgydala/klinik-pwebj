@@ -12,7 +12,7 @@ Alur dokter mencakup jadwal, antrean/status kunjungan, SOAP, resep, dan riwayat 
 
 Pendaftaran staf tidak ditampilkan dalam form registrasi pasien. Admin memiliki halaman khusus di `/admin/registrasi-staf`, yang dilindungi role admin. Form pendaftaran di halaman tersebut dinonaktifkan karena backend belum menyediakan endpoint pembuatan akun dokter/apoteker yang memvalidasi token admin. Endpoint dokter yang masih menggunakan secret bukan endpoint admin, sedangkan `/register` hanya menerima role `patient`.
 
-API yang terdokumentasi belum menyediakan daftar resep masuk atau operasi restock batch untuk obat yang sudah ada. Penerbitan billing memerlukan ID appointment secara manual karena kontrak tidak menyediakan endpoint daftar appointment selesai untuk apoteker/kasir. Antrean pada UI dokter menyaring hasil berdasarkan ID profil dokter.
+Apoteker dapat melihat appointment berstatus `completed` melalui `GET /api/appointments?status=completed`; halaman Resep Masuk menggunakan daftar ini untuk menerbitkan tagihan. Fee dokter dihitung backend dari `consultation_fee` di profil dokter. API belum menyediakan operasi restock batch untuk obat yang sudah ada. Antrean pada UI dokter menyaring hasil berdasarkan ID profil dokter.
 
 Pastikan endpoint pendaftaran staf berikutnya hanya dapat digunakan dengan token admin dan memvalidasi role di backend, bukan hanya mengandalkan route guard frontend.
 

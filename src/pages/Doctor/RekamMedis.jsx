@@ -3,14 +3,13 @@ import { useLocation } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import { doctorMenu } from "../../data/mockData";
-import { getCurrentUser, getPatientMedicalRecords } from "../../data/authService";
+import { getPatientMedicalRecords } from "../../data/authService";
 import "./RekamMedis.css";
 
 const getId = (value) => value?.id || value?._id || value || "";
 
 function RekamMedis() {
   const { state } = useLocation();
-  const user = getCurrentUser();
   const [patientId, setPatientId] = useState(getId(state?.patientId));
   const [records, setRecords] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -46,7 +45,7 @@ function RekamMedis() {
     <div style={{ display: "flex", height: "100dvh" }}>
       <Sidebar menuItems={doctorMenu} />
       <div style={{ flex: 1, height: "100dvh", minWidth: 0, overflowY: "auto" }}>
-        <Header userName={user?.name || "Dokter"} />
+        <Header userName="Rekam Medis" />
         <div className="rekam-content">
           <h1 className="rekam-title">Rekam Medis</h1>
           <p className="rekam-subtitle">

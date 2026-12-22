@@ -154,6 +154,11 @@ export const getPatientAppointments = async (query = "") => {
   return extractList(payload, ["appointments"]);
 };
 
+export const getCompletedAppointments = async () => {
+  const response = await apiRequest("/appointments?status=completed");
+  return extractList(responseData(response), ["appointments"]);
+};
+
 export const getDoctorAppointments = async ({
   status,
   date,

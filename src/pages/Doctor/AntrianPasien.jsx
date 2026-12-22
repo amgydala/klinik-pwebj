@@ -174,7 +174,7 @@ function AntrianPasien() {
       <Sidebar menuItems={doctorMenu} />
       <div style={{ flex: 1, height: "100dvh", minWidth: 0, overflowY: "auto" }}>
         <Header
-          userName={user?.name || "Dokter"}
+          userName="Antrian Pasien"
           searchValue={search}
           onSearchChange={setSearch}
           searchPlaceholder="Cari nama pasien..."

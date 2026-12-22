@@ -517,9 +517,11 @@ Pasien mengonfirmasi pilihan dokter dan sesi jadwal. Sistem memvalidasi ketersed
 
 ---
 
-#### Langkah 21 — Lihat Daftar Antrean (Pasien & Dokter)
+#### Langkah 21 — Lihat Daftar Antrean (Pasien, Dokter & Apoteker)
 - Jika diakses oleh **Pasien**: Menampilkan antrean aktif milik pasien bersangkutan.
 - Jika diakses oleh **Dokter / Admin**: Menampilkan seluruh antrean pasien yang terdaftar di poli.
+- Jika diakses oleh **Apoteker**: Menampilkan kunjungan `completed` saja, untuk penerbitan tagihan resep.
+- Contoh untuk apoteker: `GET /api/appointments?status=completed`.
 - **Filter Query Opsional:**
   - `?status=waiting`: Menampilkan hanya pasien yang masih menunggu (sangat berguna untuk dashboard panggil dokter).
   - `?date=YYYY-MM-DD`: Menampilkan antrean pada tanggal tertentu.
@@ -528,8 +530,8 @@ Pasien mengonfirmasi pilihan dokter dan sesi jadwal. Sistem memvalidasi ketersed
 - **Metode & URL:** `GET {{base_url}}/api/appointments?status=waiting`
 - **Headers:**
   - `Accept: application/json`
-  - `Authorization: Bearer {{doctor_token}}` *(atau `Bearer {{patient_token}}`)*
-- **Authorization:** Bearer Token Dokter / Admin / Pasien
+  - `Authorization: Bearer {{token}}` *(dokter, pasien, apoteker, atau admin)*
+- **Authorization:** Bearer Token Dokter / Admin / Pasien; apoteker hanya dapat membaca kunjungan selesai.
 - **Request Body:** *None*
 - **Expected Status:** `200 OK`
 
@@ -633,7 +635,7 @@ Pasien dapat melihat riwayat rekam medis miliknya sendiri. Dokter dan Admin juga
 ### TAHAP 6: Kasir, Pembayaran & Pemotongan Stok Obat FEFO
 
 #### Langkah 26 — Kasir / Apoteker Menerbitkan Tagihan Pasien
-Kasir menghitung biaya jasa dokter dan total resep obat.
+Backend menghitung jasa dokter dari `consultation_fee` pada profil dokter dan biaya obat dari resep rekam medis. Form tidak perlu mengirim fee dokter.
 > **Keamanan Stok:** Stok obat **belum** dipotong pada tahap ini jika status masih `unpaid` untuk mencegah stok hilang jika pasien batal menebus obat.
 
 - **Metode & URL:** `POST {{base_url}}/api/billings`
@@ -646,7 +648,6 @@ Kasir menghitung biaya jasa dokter dan total resep obat.
 ```json
 {
     "appointment_id": "{{appointment_id}}",
-    "doctor_fee": 75000,
     "guarantor": "Umum"
 }
 ```
@@ -797,7 +798,7 @@ Admin menghapus data obat dari daftar apotek jika sudah tidak beredar.
 | 18 | Rekomendasi Dokter | `POST` | `/api/appointments/recommend` | `Authorization: Bearer {{patient_token}}` | `patient` |
 | 19 | Cari Jadwal & Kuota | `GET` | `/api/appointments/available-doctors` | `Authorization: Bearer {{patient_token}}` | `patient` |
 | 20 | Konfirmasi Antrean | `POST` | `/api/appointments/{id}/confirm` | `Authorization: Bearer {{patient_token}}` | `patient` |
-| 21 | Lihat Daftar Antrean | `GET` | `/api/appointments` | `Authorization: Bearer {{token}}` | `patient`, `doctor`, `admin` |
+| 21 | Lihat Daftar Antrean | `GET` | `/api/appointments` | `Authorization: Bearer {{token}}` | `patient`, `doctor`, `admin`; `pharmacist` hanya melihat appointment `completed` |
 | 22 | Panggil Pasien | `PATCH` | `/api/appointments/{id}/status` | `Authorization: Bearer {{doctor_token}}` | `doctor`, `admin` |
 | 23 | Mulai Konsultasi | `PATCH` | `/api/appointments/{id}/status` | `Authorization: Bearer {{doctor_token}}` | `doctor`, `admin` |
 | 24 | Input SOAP Rekam Medis | `POST` | `/api/medical-records` | `Authorization: Bearer {{doctor_token}}` | `doctor` |
