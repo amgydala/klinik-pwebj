@@ -49,31 +49,20 @@ function Beranda() {
   const totalStock = medicines.reduce((total, medicine) => total + stockTotal(medicine), 0);
 
   // Obat terjual = jumlah obat di semua tagihan yang sudah lunas (paid)
-  const dataTerlaris = useMemo(() => {
-    const namaById = {};
-    medicines.forEach((m) => {
-      namaById[m.id ?? m._id] = m.name;
-    });
-
-    const total = {};
-    billings
-      .filter((b) => String(b.payment_status || "").toLowerCase() === "paid")
-      .forEach((b) => {
-        itemsFromBilling(b).forEach((it) => {
-          const nama =
-            it.medicine_name ||
-            it.name ||
-            it.medicine?.name ||
-            namaById[it.medicine_id];
-          const jumlah = Number(it.quantity ?? it.qty ?? it.jumlah ?? 0);
-          if (!nama || !jumlah) return;
-          total[nama] = (total[nama] || 0) + jumlah;
-        });
+ const dataTerlaris = useMemo(() => {
+  const total = {};
+  billings
+    .filter((b) => String(b.payment_status || "").toLowerCase() === "paid")
+    .forEach((b) => {
+      itemsFromBilling(b).forEach((it) => {
+        const nama = getPrescriptionMedicineName(it, medicines);
+        const jumlah = Number(it.quantity ?? it.qty ?? it.jumlah ?? 0);
+        if (nama === "Nama obat tidak tersedia" || !jumlah) return;
+        total[nama] = (total[nama] || 0) + jumlah;
       });
-
-    return Object.entries(total).map(([nama, terjual]) => ({ nama, terjual }));
-  }, [billings, medicines]);
-
+    });
+  return Object.entries(total).map(([nama, terjual]) => ({ nama, terjual }));
+}, [billings, medicines]);
   // Bantuan debug: kalau grafik kosong padahal ada tagihan lunas, lihat bentuk datanya
   useEffect(() => {
     if (billings.length > 0 && dataTerlaris.length === 0) {
