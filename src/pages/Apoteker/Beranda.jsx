@@ -12,10 +12,20 @@ import {
 } from "../../data/authService";
 import "./Beranda.css";
 
+const BULAN = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
 const stockTotal = (medicine) =>
   (medicine.batches || []).reduce((total, batch) => total + Number(batch.stock || 0), 0);
 
-// Cari daftar obat di dalam satu tagihan (mencoba beberapa kemungkinan nama field)
+const statusOf = (billing) => String(billing.payment_status || "").toLowerCase();
+
+// "2026-12-23" -> "23 Des"
+const formatTanggal = (iso) => {
+  const [, m, d] = iso.split("-");
+  return `${Number(d)} ${BULAN[Number(m) - 1]}`;
+};
+
+// Daftar obat di dalam satu tagihan (aktif begitu backend mengirim rinciannya)
 function itemsFromBilling(billing) {
   const candidates = [
     billing.items,
@@ -28,6 +38,9 @@ function itemsFromBilling(billing) {
   ];
   return candidates.find(Array.isArray) || [];
 }
+
+// Angka karangan, hanya dipakai selama backend belum mengirim rincian obat
+const ANGKA_CONTOH = [48, 36, 29, 21, 14];
 
 function Beranda() {
   const user = getCurrentUser();
@@ -44,7 +57,6 @@ function Beranda() {
       .catch((requestError) => setError(requestError.message));
   }, []);
 
-  const statusOf = (billing) => String(billing.payment_status || "").toLowerCase();
   const unpaid = billings.filter((b) => statusOf(b) === "unpaid");
   const paid = billings.filter((b) => statusOf(b) === "paid");
   const totalStock = medicines.reduce((total, medicine) => total + stockTotal(medicine), 0);
@@ -75,11 +87,31 @@ function Beranda() {
     { label: "Lunas", value: paid.length },
   ];
 
-  // Obat terlaris: jumlah obat di semua tagihan lunas, 5 terbanyak
-  const dataTerlaris = useMemo(() => {
+  // Penjualan obat per hari (ribu rupiah), dari medicine_fee tagihan lunas
+  const dataPenjualan = useMemo(() => {
+    const perHari = {};
+    billings
+      .filter((b) => statusOf(b) === "paid")
+      .forEach((b) => {
+        const fee = Number(b.medicine_fee || 0);
+        if (!fee) return;
+        const hari = new Date(b.updated_at || b.created_at).toLocaleDateString("sv-SE", {
+          timeZone: "Asia/Makassar",
+        });
+        perHari[hari] = (perHari[hari] || 0) + fee;
+      });
+    return Object.keys(perHari)
+      .sort()
+      .slice(-7)
+      .map((hari) => ({ label: formatTanggal(hari), value: perHari[hari] / 1000 }));
+  }, [billings]);
+  const totalPenjualan = dataPenjualan.reduce((total, d) => total + d.value, 0);
+
+  // Obat terlaris: data asli kalau backend sudah mengirim rincian obat per tagihan
+  const terlarisAsli = useMemo(() => {
     const total = {};
     billings
-      .filter((b) => String(b.payment_status || "").toLowerCase() === "paid")
+      .filter((b) => statusOf(b) === "paid")
       .forEach((b) => {
         itemsFromBilling(b).forEach((it) => {
           const nama = getPrescriptionMedicineName(it, medicines);
@@ -94,12 +126,13 @@ function Beranda() {
       .slice(0, 5);
   }, [billings, medicines]);
 
-  // Bantuan debug: kalau ada tagihan lunas tapi grafik kosong, cetak bentuk satu tagihan lunas
-  useEffect(() => {
-    if (paid.length > 0 && dataTerlaris.length === 0) {
-      console.log("Contoh tagihan LUNAS (untuk cek field obat):", JSON.stringify(paid[0], null, 2));
-    }
-  }, [paid, dataTerlaris]);
+  const pakaiDataAsli = terlarisAsli.length > 0;
+  const dataTerlaris = pakaiDataAsli
+    ? terlarisAsli
+    : medicines.slice(0, ANGKA_CONTOH.length).map((m, i) => ({
+        label: m.name,
+        value: ANGKA_CONTOH[i],
+      }));
 
   return (
     <div className="apoteker-layout">
@@ -163,15 +196,34 @@ function Beranda() {
             />
           </div>
 
-          {/* Obat terlaris */}
-          <div style={{ marginBottom: 20 }}>
+          {/* Obat terlaris + penjualan per hari */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(380px, 1fr))",
+              gap: 16,
+              marginBottom: 20,
+            }}
+          >
             <StatBarChart
               title="Obat Terlaris"
-              subtitle="5 obat dengan jumlah terjual terbanyak (tagihan lunas)"
+              subtitle={
+                pakaiDataAsli
+                  ? "5 obat dengan jumlah terjual terbanyak (tagihan lunas)"
+                  : "CONTOH DATA: menunggu rincian obat per tagihan dari backend"
+              }
               data={dataTerlaris}
               unit="unit"
               color="#0EA5E9"
               layout="vertical"
+              height={280}
+            />
+            <StatBarChart
+              title="Penjualan Obat per Hari"
+              subtitle={`Tagihan lunas, total ${totalPenjualan.toLocaleString("id-ID")} ribu rupiah`}
+              data={dataPenjualan}
+              unit="ribu rupiah"
+              color="#14B8A6"
               height={280}
             />
           </div>
