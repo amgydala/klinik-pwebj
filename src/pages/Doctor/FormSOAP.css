@@ -200,31 +200,51 @@
 }
 
 .soap-tambah-row {
-  display: flex;
-  gap: 8px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 96px auto;
+  align-items: center;
+  gap: 10px;
 }
 
 .soap-tambah-row select {
-  flex: 1.2;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 15px;
 }
 
-.soap-tambah-row .soap-input-jumlah {
-  width: 80px;
-  flex: none;
+.soap-tambah-row input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
 }
 
-.soap-tambah-row input[type="text"] {
-  flex: 2;
+.soap-tambah-row select:focus,
+.soap-tambah-row input:focus {
+  outline: 2px solid #99f6e4;
+  outline-offset: 1px;
+  border-color: #0f766e;
 }
 
 .soap-btn-tambah {
-  padding: 8px 16px;
+  min-height: 48px;
+  padding: 8px 18px;
   border-radius: 8px;
   border: none;
   background-color: #334155;
   color: white;
   cursor: pointer;
   white-space: nowrap;
+}
+
+@media (max-width: 560px) {
+  .soap-tambah-row {
+    grid-template-columns: minmax(0, 1fr) 84px;
+    gap: 8px;
+  }
+
+  .soap-btn-tambah {
+    grid-column: 1 / -1;
+  }
 }
 
 .soap-action-row {

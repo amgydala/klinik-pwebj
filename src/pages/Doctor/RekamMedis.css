@@ -20,6 +20,81 @@
   padding: 20px;
 }
 
+.rekam-patient-search {
+  display: grid;
+  gap: 7px;
+  width: min(100%, 560px);
+  margin-bottom: 24px;
+}
+
+.rekam-patient-search > label {
+  color: #475569;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rekam-search-input-wrap {
+  position: relative;
+}
+
+.rekam-search-input-wrap > input {
+  width: 100%;
+  min-height: 44px;
+  padding: 9px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  box-sizing: border-box;
+  color: #17212b;
+  font: inherit;
+}
+
+.rekam-search-input-wrap > input:focus {
+  outline: 2px solid #99f6e4;
+  outline-offset: 1px;
+  border-color: #0f766e;
+}
+
+.rekam-patient-results {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 4px);
+  right: 0;
+  left: 0;
+  max-height: 260px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 4px;
+  border: 1px solid #dbe3e9;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.12);
+  list-style: none;
+}
+
+.rekam-patient-results button {
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #17212b;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.rekam-patient-results button:hover,
+.rekam-patient-results button:focus-visible {
+  outline: none;
+  background: #f0fdfa;
+  color: #115e59;
+}
+
+.rekam-search-hint {
+  color: #64748b;
+  font-size: 12px;
+}
+
 .rekam-card-head {
   display: flex;
   justify-content: space-between;
@@ -30,6 +105,33 @@
 .rekam-card-title {
   font-size: 18px;
   font-weight: 600;
+}
+
+.rekam-history-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.rekam-history-toggle {
+  min-height: 36px;
+  padding: 7px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #fff;
+  color: #0f766e;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rekam-history-toggle:hover,
+.rekam-history-toggle:focus-visible {
+  outline: none;
+  border-color: #0f766e;
+  background: #f0fdfa;
 }
 
 .rekam-filter {

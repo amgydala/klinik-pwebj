@@ -6,12 +6,14 @@ import Badge from "../../components/Badge";
 import { patientMenu } from "../../data/mockData";
 import {
   getCurrentUser,
+  getMedicines,
   getPatientAppointments,
   getPatientMedicalRecords,
   getPatientProfile,
   setCurrentUser,
   updatePatientProfile,
 } from "../../data/authService";
+import { getPrescriptionMedicineName } from "../../data/prescriptionDisplay";
 import "./Beranda.css";
 
 const normalizeProfile = (response, currentUser) => {
@@ -71,7 +73,7 @@ const calculateAge = (dateOfBirth) => {
   return age >= 0 ? `${age} tahun` : "—";
 };
 
-const normalizeMedicalRecord = (record, index) => {
+const normalizeMedicalRecord = (record, index, medicines) => {
   const appointment = record.appointment || {};
   const doctor = record.doctor || appointment.doctor || {};
   const date =
@@ -100,11 +102,7 @@ const normalizeMedicalRecord = (record, index) => {
     resep: Array.isArray(prescriptions)
       ? prescriptions.map((prescription, prescriptionIndex) => ({
           id: prescription.id || prescription._id || prescriptionIndex,
-          nama:
-            prescription.medicine?.name ||
-            prescription.medicine_name ||
-            prescription.name ||
-            "Obat",
+          nama: getPrescriptionMedicineName(prescription, medicines),
           jumlah: prescription.quantity ?? prescription.amount ?? "—",
           aturan:
             prescription.instructions ||
@@ -158,8 +156,17 @@ function Beranda() {
       }
 
       try {
-        const result = await getPatientMedicalRecords(getCurrentUser().id);
-        if (active) setMedicalRecords(result.map(normalizeMedicalRecord));
+        const [result, medicines] = await Promise.all([
+          getPatientMedicalRecords(getCurrentUser().id),
+          getMedicines().catch(() => []),
+        ]);
+        if (active) {
+          setMedicalRecords(
+            result.map((record, index) =>
+              normalizeMedicalRecord(record, index, medicines)
+            )
+          );
+        }
       } catch (error) {
         if (active) setProfileError((current) =>
           current ? `${current} ${error.message}` : error.message

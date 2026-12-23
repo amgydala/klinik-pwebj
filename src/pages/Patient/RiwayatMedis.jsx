@@ -2,7 +2,12 @@ import { useEffect, useState } from "react";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import { patientMenu } from "../../data/mockData";
-import { getCurrentUser, getPatientMedicalRecords } from "../../data/authService";
+import {
+  getCurrentUser,
+  getMedicines,
+  getPatientMedicalRecords,
+} from "../../data/authService";
+import { getPrescriptionMedicineName } from "../../data/prescriptionDisplay";
 import "./RiwayatMedis.css";
 
 const formatDate = (value) => {
@@ -17,7 +22,7 @@ const formatDate = (value) => {
       });
 };
 
-const normalizeRecord = (record, index) => {
+const normalizeRecord = (record, index, medicines) => {
   const appointment = record.appointment || {};
   const doctor = record.doctor || appointment.doctor || {};
   const prescriptions = record.prescriptions || record.prescription || [];
@@ -47,11 +52,7 @@ const normalizeRecord = (record, index) => {
     resep: Array.isArray(prescriptions)
       ? prescriptions.map((prescription, prescriptionIndex) => ({
           id: prescription.id || prescription._id || prescriptionIndex,
-          nama:
-            prescription.medicine?.name ||
-            prescription.medicine_name ||
-            prescription.name ||
-            "Obat",
+          nama: getPrescriptionMedicineName(prescription, medicines),
           jumlah: prescription.quantity ?? prescription.amount ?? "—",
           aturan:
             prescription.instructions ||
@@ -73,9 +74,18 @@ function RiwayatMedis() {
 
   useEffect(() => {
     let active = true;
-    getPatientMedicalRecords(currentUser.id)
-      .then((result) => {
-        if (active) setRecords(result.map(normalizeRecord));
+    Promise.all([
+      getPatientMedicalRecords(currentUser.id),
+      getMedicines().catch(() => []),
+    ])
+      .then(([result, medicines]) => {
+        if (active) {
+          setRecords(
+            result.map((record, index) =>
+              normalizeRecord(record, index, medicines)
+            )
+          );
+        }
       })
       .catch((error) => {
         if (active) setErrorMessage(error.message);
