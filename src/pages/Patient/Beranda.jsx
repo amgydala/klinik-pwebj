@@ -147,7 +147,11 @@ function Beranda() {
       }
 
       try {
-        const result = await getPatientAppointments("?status=waiting");
+        const today = new Date();
+        const localToday = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+        const result = await getPatientAppointments(
+          `?status=waiting,called,in_consultation&date=${localToday}`
+        );
         if (active) setAppointments(result);
       } catch (error) {
         if (active) setProfileError((current) =>
@@ -451,7 +455,15 @@ function Beranda() {
               </div>
 
               {/* Action Button */}
-              {isReady ? (
+              {activeAppointment?.ticket_token ? (
+                <Link
+                  to={`/ticket/${activeAppointment.id || activeAppointment._id}/${activeAppointment.ticket_token}`}
+                  className="pasien-btn-action-primary"
+                >
+                  <span>LIHAT / UNDUH TIKET QR</span>
+                  <span>&rsaquo;</span>
+                </Link>
+              ) : isReady ? (
                 <Link to="/patient/daftar-baru" className="pasien-btn-action-primary">
                   <span>BUAT PENDAFTARAN BARU</span>
                   <span>&rsaquo;</span>

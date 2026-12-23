@@ -22,6 +22,7 @@ import PatientBeranda from "./pages/Patient/Beranda";
 import PatientDaftarBaru from "./pages/Patient/DaftarBaru";
 import PatientRiwayatMedis from "./pages/Patient/RiwayatMedis";
 import PatientTagihan from "./pages/Patient/TagihanSaya";
+import PatientTicket from "./pages/Patient/TicketPasien";
 
 // Doctor
 import DoctorBeranda from "./pages/Doctor/Beranda";
@@ -188,6 +189,7 @@ function App() {
         <Route path="/patient/daftar-baru" element={<RequireRole role="patient"><PatientDaftarBaru /></RequireRole>} />
         <Route path="/patient/riwayat-medis" element={<RequireRole role="patient"><PatientRiwayatMedis /></RequireRole>} />
         <Route path="/patient/tagihan" element={<RequireRole role="patient"><PatientTagihan /></RequireRole>} />
+        <Route path="/ticket/:appointmentId/:ticketToken" element={<PatientTicket />} />
 
         {/* Doctor */}
         <Route path="/doctor/beranda" element={<RequireRole role="doctor"><DoctorBeranda /></RequireRole>} />

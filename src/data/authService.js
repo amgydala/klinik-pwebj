@@ -89,6 +89,15 @@ export const getPatientProfile = async () => {
   return responseData(response);
 };
 
+export const getPublicAppointmentTicket = async (appointmentId, ticketToken) => {
+  const query = new URLSearchParams({ token: ticketToken });
+  const response = await apiRequest(
+    `/tickets/${encodeURIComponent(appointmentId)}?${query}`,
+    { authenticated: false }
+  );
+  return responseData(response);
+};
+
 export const getStaffPatientProfile = async (patientId) => {
   const response = await apiRequest(
     `/patients/${encodeURIComponent(patientId)}/profile`
