@@ -4,6 +4,7 @@ import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import StatBarChart from "../../components/StatBarChart";
 import { apotekerMenu } from "../../data/mockData";
+import { getPrescriptionMedicineName } from "../../data/prescriptionDisplay";
 import {
   getCurrentUser,
   getMedicines,
@@ -13,6 +14,20 @@ import "./Beranda.css";
 
 const stockTotal = (medicine) =>
   (medicine.batches || []).reduce((total, batch) => total + Number(batch.stock || 0), 0);
+
+// Cari daftar obat di dalam satu tagihan (mencoba beberapa kemungkinan nama field)
+function itemsFromBilling(billing) {
+  const candidates = [
+    billing.items,
+    billing.medicines,
+    billing.prescriptions,
+    billing.details,
+    billing.appointment?.medical_record?.prescriptions,
+    billing.appointment?.medicalRecord?.prescriptions,
+    billing.medical_record?.prescriptions,
+  ];
+  return candidates.find(Array.isArray) || [];
+}
 
 function Beranda() {
   const user = getCurrentUser();
@@ -59,6 +74,32 @@ function Beranda() {
     { label: "Belum Lunas", value: unpaid.length },
     { label: "Lunas", value: paid.length },
   ];
+
+  // Obat terlaris: jumlah obat di semua tagihan lunas, 5 terbanyak
+  const dataTerlaris = useMemo(() => {
+    const total = {};
+    billings
+      .filter((b) => String(b.payment_status || "").toLowerCase() === "paid")
+      .forEach((b) => {
+        itemsFromBilling(b).forEach((it) => {
+          const nama = getPrescriptionMedicineName(it, medicines);
+          const jumlah = Number(it.quantity ?? it.qty ?? it.jumlah ?? 0);
+          if (nama === "Nama obat tidak tersedia" || !jumlah) return;
+          total[nama] = (total[nama] || 0) + jumlah;
+        });
+      });
+    return Object.entries(total)
+      .map(([label, value]) => ({ label, value }))
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 5);
+  }, [billings, medicines]);
+
+  // Bantuan debug: kalau ada tagihan lunas tapi grafik kosong, cetak bentuk satu tagihan lunas
+  useEffect(() => {
+    if (paid.length > 0 && dataTerlaris.length === 0) {
+      console.log("Contoh tagihan LUNAS (untuk cek field obat):", JSON.stringify(paid[0], null, 2));
+    }
+  }, [paid, dataTerlaris]);
 
   return (
     <div className="apoteker-layout">
@@ -122,6 +163,19 @@ function Beranda() {
             />
           </div>
 
+          {/* Obat terlaris */}
+          <div style={{ marginBottom: 20 }}>
+            <StatBarChart
+              title="Obat Terlaris"
+              subtitle="5 obat dengan jumlah terjual terbanyak (tagihan lunas)"
+              data={dataTerlaris}
+              unit="unit"
+              color="#0EA5E9"
+              layout="vertical"
+              height={280}
+            />
+          </div>
+
           <div className="apoteker-card">
             <div className="apoteker-card-title-with-icon"><span>AKSI CEPAT</span></div>
             <div className="apoteker-quick-actions">
@@ -141,4 +195,3 @@ function Beranda() {
 }
 
 export default Beranda;
-
