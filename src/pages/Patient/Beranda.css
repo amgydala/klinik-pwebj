@@ -619,6 +619,52 @@
 }
 
 /* ---------------------------------------------------
+   PASIEN MODAL BUTTON SPACING & ENHANCEMENTS
+   --------------------------------------------------- */
+.pasien-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 16px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.pasien-modal-btn-cancel {
+  background: #f1f5f9;
+  color: #475569;
+  border: 1px solid #cbd5e1;
+  padding: 10px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.pasien-modal-btn-cancel:hover {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.pasien-modal-btn-save {
+  background: #0284c7;
+  color: white;
+  border: none;
+  padding: 10px 24px;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(2, 132, 199, 0.25);
+  transition: all 0.2s;
+}
+
+.pasien-modal-btn-save:hover {
+  background: #0369a1;
+  box-shadow: 0 6px 16px rgba(2, 132, 199, 0.35);
+}
+
+
+/* ---------------------------------------------------
    RESPONSIVE BREAKPOINTS
    --------------------------------------------------- */
 @media (max-width: 900px) {

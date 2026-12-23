@@ -112,6 +112,22 @@
   color: #64748b;
 }
 
+.soap-pasien-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #edf1f4;
+}
+
+.soap-pasien-actions .antrian-btn {
+  min-height: 36px;
+  padding: 7px 14px;
+  border-color: #cbd5e1;
+  color: #334155;
+  font-weight: 500;
+}
+
 .soap-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

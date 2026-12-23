@@ -89,6 +89,13 @@ export const getPatientProfile = async () => {
   return responseData(response);
 };
 
+export const getStaffPatientProfile = async (patientId) => {
+  const response = await apiRequest(
+    `/patients/${encodeURIComponent(patientId)}/profile`
+  );
+  return responseData(response);
+};
+
 export const updatePatientProfile = async (profile) => {
   const response = await apiRequest("/patient/profile", {
     method: "PUT",

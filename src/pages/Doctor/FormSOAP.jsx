@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
+import PatientDetailModal from "../../components/PatientDetailModal";
 import {
   createMedicalRecord,
   getMedicines,
@@ -11,6 +12,7 @@ import { doctorMenu } from "../../data/mockData";
 import "./FormSOAP.css";
 
 const getId = (value) => value?.id || value?._id || value || "";
+const normalizeMedicineId = (value) => String(getId(value));
 const patientName = (appointment) =>
   appointment?.patient?.name ||
   appointment?.patient?.user?.name ||
@@ -41,13 +43,14 @@ function FormSOAP() {
   const [recordSaved, setRecordSaved] = useState(false);
   const [updatingStatus, setUpdatingStatus] = useState(false);
   const [error, setError] = useState("");
+  const [showPatientDetail, setShowPatientDetail] = useState(false);
 
   useEffect(() => {
     getMedicines()
       .then((items) => {
         const available = items.filter((medicine) => stockTotal(medicine) > 0);
         setMedicines(available);
-        setMedicineId(available[0]?.id || available[0]?._id || "");
+        setMedicineId(available[0] ? normalizeMedicineId(available[0]) : "");
       })
       .catch((requestError) => setError(requestError.message))
       .finally(() => setLoadingMedicines(false));
@@ -56,10 +59,12 @@ function FormSOAP() {
   const addPrescription = () => {
     if (!medicineId || Number(quantity) < 1) return;
     setPrescriptions((current) => {
-      const existing = current.find((item) => item.medicine_id === medicineId);
+      const existing = current.find(
+        (item) => normalizeMedicineId(item.medicine_id) === medicineId
+      );
       if (existing) {
         return current.map((item) =>
-          item.medicine_id === medicineId
+          normalizeMedicineId(item.medicine_id) === medicineId
             ? { ...item, quantity: item.quantity + Number(quantity) }
             : item
         );
@@ -193,6 +198,15 @@ function FormSOAP() {
             <span>Keluhan utama</span>
             <strong>{currentAppointment.complaint || "-"}</strong>
           </div>
+          <div className="soap-pasien-actions">
+            <button
+              type="button"
+              className="antrian-btn"
+              onClick={() => setShowPatientDetail(true)}
+            >
+              Data pasien
+            </button>
+          </div>
         </div>
 
         <form onSubmit={save}>
@@ -230,11 +244,19 @@ function FormSOAP() {
                 <tbody>
                   {prescriptions.map((item) => {
                     const medicine = medicines.find(
-                      (candidate) => (candidate.id || candidate._id) === item.medicine_id
+                      (candidate) =>
+                        normalizeMedicineId(candidate) ===
+                        normalizeMedicineId(item.medicine_id)
                     );
                     return (
-                      <tr key={item.medicine_id}>
-                        <td>{medicine?.name || item.medicine_id}</td>
+                      <tr key={normalizeMedicineId(item.medicine_id)}>
+                        <td>
+                          {medicine?.name ||
+                            medicine?.nama ||
+                            item.medicine?.name ||
+                            item.name ||
+                            "Nama obat tidak tersedia"}
+                        </td>
                         <td>{item.quantity}</td>
                         <td>
                           <button
@@ -266,7 +288,7 @@ function FormSOAP() {
                 disabled={loadingMedicines || medicines.length === 0}
               >
                 {medicines.map((medicine) => (
-                  <option key={medicine.id || medicine._id} value={medicine.id || medicine._id}>
+                  <option key={normalizeMedicineId(medicine)} value={normalizeMedicineId(medicine)}>
                     {medicine.name} (stok {stockTotal(medicine)})
                   </option>
                 ))}
@@ -305,6 +327,12 @@ function FormSOAP() {
             </button>
           </div>
         </form>
+        {showPatientDetail && (
+          <PatientDetailModal
+            appointment={currentAppointment}
+            onClose={() => setShowPatientDetail(false)}
+          />
+        )}
       </div>
       </div>
     </div>

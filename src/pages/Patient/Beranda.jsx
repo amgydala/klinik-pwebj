@@ -619,7 +619,7 @@ function Beranda() {
           <div className="pasien-modal-box" onClick={(e) => e.stopPropagation()}>
             <h2 className="pasien-modal-title">Lengkapi Data Profil Pasien</h2>
             <p className="pasien-modal-sub">
-              Sesuai alur demo SIMklinik, data kritis diperlukan agar Anda dapat membuat nomor antrean janji temu.
+              Data kritis diperlukan agar Anda dapat membuat nomor antrean janji temu.
             </p>
 
             {saveSuccess && (

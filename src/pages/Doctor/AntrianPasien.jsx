@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
 import Badge from "../../components/Badge";
+import PatientDetailModal from "../../components/PatientDetailModal";
 import { doctorMenu } from "../../data/mockData";
 import { getDoctorAppointments, getCurrentUser, updateAppointmentStatus } from "../../data/authService";
 import "./AntrianPasien.css";
@@ -54,6 +55,7 @@ function AntrianPasien() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [busyId, setBusyId] = useState("");
+  const [selectedPatientDetail, setSelectedPatientDetail] = useState(null);
 
   const loadAppointments = useCallback(async () => {
     if (!doctorId) {
@@ -112,9 +114,11 @@ function AntrianPasien() {
   };
 
   const actionFor = (appointment) => {
+    let workflowAction;
     if (appointment.status === "waiting") {
-      return (
+      workflowAction = (
         <button
+          type="button"
           className="antrian-btn"
           disabled={busyId === getId(appointment)}
           onClick={() => changeStatus(appointment, "called")}
@@ -122,11 +126,11 @@ function AntrianPasien() {
           Panggil
         </button>
       );
-    }
-    if (appointment.status === "called") {
-      return (
+    } else if (appointment.status === "called") {
+      workflowAction = (
         <>
           <button
+            type="button"
             className="antrian-btn antrian-btn-utama"
             disabled={busyId === getId(appointment)}
             onClick={() => changeStatus(appointment, "in_consultation")}
@@ -134,6 +138,7 @@ function AntrianPasien() {
             Mulai konsultasi
           </button>{" "}
           <button
+            type="button"
             className="antrian-btn"
             disabled={busyId === getId(appointment)}
             onClick={() => changeStatus(appointment, "waiting")}
@@ -142,10 +147,10 @@ function AntrianPasien() {
           </button>
         </>
       );
-    }
-    if (appointment.status === "in_consultation") {
-      return (
+    } else if (appointment.status === "in_consultation") {
+      workflowAction = (
         <button
+          type="button"
           className="antrian-btn antrian-btn-utama"
           onClick={() =>
             navigate("/doctor/form-soap", { state: { appointment } })
@@ -154,18 +159,32 @@ function AntrianPasien() {
           Isi SOAP
         </button>
       );
+    } else {
+      workflowAction = (
+        <button
+          type="button"
+          className="antrian-btn"
+          onClick={() =>
+            navigate("/doctor/rekam-medis", {
+              state: { patientId: getPatientId(appointment) },
+            })
+          }
+        >
+          Riwayat
+        </button>
+      );
     }
     return (
-      <button
-        className="antrian-btn"
-        onClick={() =>
-          navigate("/doctor/rekam-medis", {
-            state: { patientId: getPatientId(appointment) },
-          })
-        }
-      >
-        Riwayat
-      </button>
+      <div className="antrian-actions">
+        <button
+          type="button"
+          className="antrian-btn"
+          onClick={() => setSelectedPatientDetail(appointment)}
+        >
+          Data pasien
+        </button>
+        {workflowAction}
+      </div>
     );
   };
 
@@ -253,6 +272,12 @@ function AntrianPasien() {
           </div>
         </div>
       </div>
+      {selectedPatientDetail && (
+        <PatientDetailModal
+          appointment={selectedPatientDetail}
+          onClose={() => setSelectedPatientDetail(null)}
+        />
+      )}
     </div>
   );
 }
