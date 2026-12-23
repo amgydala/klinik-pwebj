@@ -2,8 +2,8 @@ import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import Sidebar from "../../components/Sidebar";
 import Header from "../../components/Header";
+import StatBarChart from "../../components/StatBarChart";
 import { apotekerMenu } from "../../data/mockData";
-import ObatTerlarisChart from "../../components/ObatTerlarisChart";
 import {
   getCurrentUser,
   getMedicines,
@@ -13,20 +13,6 @@ import "./Beranda.css";
 
 const stockTotal = (medicine) =>
   (medicine.batches || []).reduce((total, batch) => total + Number(batch.stock || 0), 0);
-
-// Cari daftar obat di dalam satu tagihan (mencoba beberapa kemungkinan nama field)
-function itemsFromBilling(billing) {
-  const candidates = [
-    billing.items,
-    billing.medicines,
-    billing.prescriptions,
-    billing.details,
-    billing.appointment?.medical_record?.prescriptions,
-    billing.appointment?.medicalRecord?.prescriptions,
-    billing.medical_record?.prescriptions,
-  ];
-  return candidates.find(Array.isArray) || [];
-}
 
 function Beranda() {
   const user = getCurrentUser();
@@ -43,32 +29,36 @@ function Beranda() {
       .catch((requestError) => setError(requestError.message));
   }, []);
 
-  const unpaid = billings.filter(
-    (billing) => String(billing.payment_status || "").toLowerCase() === "unpaid"
-  );
+  const statusOf = (billing) => String(billing.payment_status || "").toLowerCase();
+  const unpaid = billings.filter((b) => statusOf(b) === "unpaid");
+  const paid = billings.filter((b) => statusOf(b) === "paid");
   const totalStock = medicines.reduce((total, medicine) => total + stockTotal(medicine), 0);
 
-  // Obat terjual = jumlah obat di semua tagihan yang sudah lunas (paid)
- const dataTerlaris = useMemo(() => {
-  const total = {};
-  billings
-    .filter((b) => String(b.payment_status || "").toLowerCase() === "paid")
-    .forEach((b) => {
-      itemsFromBilling(b).forEach((it) => {
-        const nama = getPrescriptionMedicineName(it, medicines);
-        const jumlah = Number(it.quantity ?? it.qty ?? it.jumlah ?? 0);
-        if (nama === "Nama obat tidak tersedia" || !jumlah) return;
-        total[nama] = (total[nama] || 0) + jumlah;
-      });
+  // Jenis obat: jumlah obat per kategori
+  const dataKategori = useMemo(() => {
+    const count = {};
+    medicines.forEach((m) => {
+      const kategori = m.category || "Lainnya";
+      count[kategori] = (count[kategori] || 0) + 1;
     });
-  return Object.entries(total).map(([nama, terjual]) => ({ nama, terjual }));
-}, [billings, medicines]);
-  // Bantuan debug: kalau grafik kosong padahal ada tagihan lunas, lihat bentuk datanya
-  useEffect(() => {
-    if (billings.length > 0 && dataTerlaris.length === 0) {
-      console.log("Contoh tagihan (untuk cek nama field obat):", billings[0]);
-    }
-  }, [billings, dataTerlaris]);
+    return Object.entries(count).map(([label, value]) => ({ label, value }));
+  }, [medicines]);
+
+  // Total stok: stok per obat, 8 terbanyak
+  const dataStok = useMemo(
+    () =>
+      medicines
+        .map((m) => ({ label: m.name, value: stockTotal(m) }))
+        .sort((a, b) => b.value - a.value)
+        .slice(0, 8),
+    [medicines]
+  );
+
+  // Tagihan: belum lunas vs lunas
+  const dataTagihan = [
+    { label: "Belum Lunas", value: unpaid.length },
+    { label: "Lunas", value: paid.length },
+  ];
 
   return (
     <div className="apoteker-layout">
@@ -86,6 +76,7 @@ function Beranda() {
             </div>
           </div>
           {error && <div role="alert" className="apoteker-card">{error}</div>}
+
           <div className="apoteker-stats-row">
             <div className="apoteker-stat-card">
               <div><div className="apoteker-stat-label">Jenis obat</div><div className="apoteker-stat-value">{medicines.length}</div></div>
@@ -98,8 +89,37 @@ function Beranda() {
             </div>
           </div>
 
-          <div style={{ margin: "20px 0" }}>
-            <ObatTerlarisChart data={dataTerlaris} />
+          {/* 3 grafik, satu untuk tiap kotak statistik */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+              gap: 16,
+              margin: "20px 0",
+            }}
+          >
+            <StatBarChart
+              title="Jenis Obat per Kategori"
+              subtitle={`${medicines.length} jenis obat terdaftar`}
+              data={dataKategori}
+              unit="jenis"
+              color="#3B82F6"
+            />
+            <StatBarChart
+              title="Stok per Obat"
+              subtitle={`Total ${totalStock} unit, 8 terbanyak`}
+              data={dataStok}
+              unit="unit"
+              color="#6366F1"
+              layout="vertical"
+            />
+            <StatBarChart
+              title="Status Tagihan"
+              subtitle={`${unpaid.length} belum lunas, ${paid.length} lunas`}
+              data={dataTagihan}
+              unit="tagihan"
+              colors={["#EF4444", "#22C55E"]}
+            />
           </div>
 
           <div className="apoteker-card">
