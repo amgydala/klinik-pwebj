@@ -228,14 +228,29 @@ function DaftarBaru() {
     setErrorMessage("");
     setConfirming(true);
     try {
-      await confirmAppointment(
+      const confirmed = await confirmAppointment(
         draftId,
         selectedDoctor.doctorId,
         selectedDoctor.scheduleId
       );
-      navigate("/patient/beranda", {
+      const confirmedAppointment = confirmed?.appointment || confirmed;
+      const appointmentId =
+        confirmedAppointment?.id ||
+        confirmedAppointment?._id ||
+        confirmedAppointment?.appointment_id ||
+        draftId;
+      const ticketToken = confirmedAppointment?.ticket_token;
+
+      if (!appointmentId || !ticketToken) {
+        navigate("/patient/beranda", {
+          replace: true,
+          state: { success: "Janji temu berhasil dikonfirmasi." },
+        });
+        return;
+      }
+
+      navigate(`/ticket/${appointmentId}/${ticketToken}`, {
         replace: true,
-        state: { success: "Janji temu berhasil dikonfirmasi." },
       });
     } catch (error) {
       setErrorMessage(error.message);
